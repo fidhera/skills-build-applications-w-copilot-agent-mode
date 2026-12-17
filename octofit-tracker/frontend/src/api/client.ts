@@ -2,7 +2,9 @@
 export const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '';
 
 export async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(`${apiBaseUrl}${path}`);
+  const baseUrl = apiBaseUrl.replace(/\/+$/, '');
+  const apiPath = path.startsWith('/') ? path : `/${path}`;
+  const response = await fetch(`${baseUrl}${apiPath}`);
   if (!response.ok) throw new Error(`Request failed with ${response.status}`);
   return response.json() as Promise<T>;
 }
