@@ -1,3 +1,5 @@
+import { apiPaths, getJson } from '../api/client.js';
+import { useApiData } from '../api/useApiData.js';
 import { CapabilityCard } from './CapabilityCard.js';
 
 type TeamItem = {
@@ -7,13 +9,20 @@ type TeamItem = {
   members?: string[];
 };
 
+async function loadTeams() {
+  const response = await getJson<{ teams: TeamItem[] }>(apiPaths.teams);
+  return response.teams;
+}
+
 export default function Teams() {
+  const { items, loading, error } = useApiData(loadTeams);
   return (
     <CapabilityCard<TeamItem>
       title="Teams"
       description="Manage teams and members."
-      endpoint="/api/teams"
-      responseKey="teams"
+      items={items}
+      loading={loading}
+      error={error}
       emptyMessage="No teams yet."
       renderItem={(team, index) => (
         <li className="list-group-item" key={team._id ?? index}>

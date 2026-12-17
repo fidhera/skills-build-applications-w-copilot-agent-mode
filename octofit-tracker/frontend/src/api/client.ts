@@ -1,10 +1,21 @@
 // Relative /api paths go through the Vite dev proxy, so port 8000 never needs to be public.
 export const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '';
 
-export async function getJson<T>(path: string): Promise<T> {
+export const apiPaths = {
+  activities: '/api/activities',
+  teams: '/api/teams',
+  leaderboard: '/api/leaderboard',
+  workoutSuggestions: (userEmail: string) => `/api/workouts/suggestions/${encodeURIComponent(userEmail)}`,
+};
+
+function apiUrl(path: string) {
   const baseUrl = apiBaseUrl.replace(/\/+$/, '');
   const apiPath = path.startsWith('/') ? path : `/${path}`;
-  const response = await fetch(`${baseUrl}${apiPath}`);
+  return `${baseUrl}${apiPath}`;
+}
+
+export async function getJson<T>(path: string): Promise<T> {
+  const response = await fetch(apiUrl(path));
   if (!response.ok) throw new Error(`Request failed with ${response.status}`);
   return response.json() as Promise<T>;
 }
